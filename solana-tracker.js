@@ -1,9 +1,9 @@
-// Solana Wallet & NFT Activity Tracker
-// Live data fetcher for spice-rack-store
+// Solana Wallet & NFT Activity Tracker for spice-rack-store
+// Matches the activity drawer HTML structure
 
 const SOLANA_ADDRESS = "9dKTnUGx1Nx4kxjN461QYJUVTWiiogNsW9oLg8jjGim2";
-const RPC_URL = "https://api.mainnet-beta.solana.com";
-const TOKEN_METADATA_PROGRAM_ID = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s";
+const HELIUS_API_KEY = "3fad9298-c848-42b8-8c32-a4af401e4d67";
+const RPC_URL = `https://mainnet.helius-rpc.com/?api-key=${HELIUS_API_KEY}`;
 
 class SolanaTracker {
   constructor() {
@@ -17,7 +17,6 @@ class SolanaTracker {
   }
 
   setupAutoRefresh() {
-    // Refresh every 30 seconds
     setInterval(() => this.loadAllData(), 30000);
   }
 
@@ -68,136 +67,45 @@ class SolanaTracker {
     for (let acc of result.value) {
       try {
         const info = acc.account.data.parsed.info;
-        const mint = info.mint;
-        const amount = info.tokenAmount.uiAmount;
-        const decimals = info.tokenAmount.decimals;
-        
-        if (amount > 0 && decimals > 0) {
-          tokenData.push({ mint, amount, decimals, symbol: null, name: null });
-        }
-      } catch (e) {
-        // Skip malformed accounts
-      }
-    }
-    
-    await this.enrichTokenMetadata(tokenData);
-    return tokenData;
-  }
-
-  async enrichTokenMetadata(tokenArray) {
-    try {
-      const response = await fetch("https://token.jup.ag/strict");
-      if (!response.ok) return;
-      const tokenList = await response.json();
-      
-      for (let token of tokenArray) {
-        const found = tokenList.find(t => t.address === token.mint);
-        if (found) {
-          token.symbol = found.symbol || 'UNKNOWN';
-          token.name = found.name || found.symbol || 'Unknown Token';
-        } else {
-          token.symbol = token.mint.slice(0, 4) + '...';
-          token.name = 'Unknown Token';
-        }
-      }
-    } catch (e) {
-      console.warn("Token metadata enrichment failed", e);
-      for (let token of tokenArray) {
-        if (!token.symbol) {
-          token.symbol = token.mint.slice(0, 4) + '..';
-          token.name = 'Token';
-        }
-      }
-    }
-  }
-
-  async getNFTs() {
-    const result = await this.rpcRequest("getTokenAccountsByOwner", [
-      this.address,
-      { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
-      { encoding: "jsonParsed" }
-    ]);
-    
-    if (!result || !result.value) return [];
-    
-    const nftCandidates = [];
-    for (let acc of result.value) {
-      try {
-        const info = acc.account.data.parsed.info;
-        const amount = info.tokenAmount.uiAmount;
-        const decimals = info.tokenAmount.decimals;
-        
-        if (amount === 1 && decimals === 0) {
-          nftCandidates.push({ mint: info.mint });
+        if (info.tokenAmount.uiAmount > 0 && info.tokenAmount.decimals > 0) {
+          tokenData.push({ mint: info.mint, amount: info.tokenAmount.uiAmount });
         }
       } catch (e) {}
     }
-    
-    const limited = nftCandidates.slice(0, 12);
-    const nftMetadataList = [];
-    
-    for (let item of limited) {
-      const metadata = await this.fetchNFTMetadata(item.mint);
-      if (metadata) {
-        nftMetadataList.push({
-          mint: item.mint,
-          name: metadata.name || 'Unnamed NFT',
-          image: metadata.image || null,
-        });
-      }
-    }
-    
-    return nftMetadataList;
+    return tokenData;
   }
 
-  async fetchNFTMetadata(mint) {
+  async getNFTs() {
     try {
-      // Using Helius API for better metadata retrieval
-      const response = await fetch(`https://api.helius.xyz/v0/tokens/metadata?api-key=your-helius-api-key`, {
+      const response = await fetch(`https://mainnet.helius-rpc.com/?api-key=${HELIUS_API_KEY}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mintAccounts: [mint],
-          includeOffChain: true
+          jsonrpc: "2.0",
+          id: "nft-fetch",
+          method: "getAssetsByOwner",
+          params: {
+            ownerAddress: this.address,
+            page: 1,
+            limit: 12
+          }
         })
       });
       
-      if (response.ok) {
-        const data = await response.json();
-        if (data && data[0]) {
-          const metadata = data[0];
-          return {
-            name: metadata.onChainMetadata?.metadata?.data?.name || 'NFT',
-            image: metadata.offChainMetadata?.metadata?.image || metadata.onChainMetadata?.metadata?.data?.uri || null
-          };
-        }
+      if (!response.ok) throw new Error('Failed to fetch NFTs');
+      const data = await response.json();
+      
+      if (data.result && data.result.items) {
+        return data.result.items.map(item => ({
+          mint: item.id,
+          name: item.content?.metadata?.name || 'Unnamed NFT',
+          image: item.content?.files?.[0]?.uri || item.content?.links?.image || null
+        }));
       }
-      
-      // Fallback to basic metadata extraction
-      return await this.extractBasicMetadata(mint);
+      return [];
     } catch (e) {
-      console.warn("NFT metadata fetch error:", e);
-      return this.extractBasicMetadata(mint);
-    }
-  }
-
-  async extractBasicMetadata(mint) {
-    try {
-      // Simple metadata extraction via transaction history
-      const signatures = await this.rpcRequest("getSignaturesForAddress", [
-        mint,
-        { limit: 1 }
-      ]);
-      
-      return {
-        name: `NFT ${mint.slice(0, 6)}...`,
-        image: null
-      };
-    } catch (e) {
-      return {
-        name: `NFT ${mint.slice(0, 6)}...`,
-        image: null
-      };
+      console.warn("NFT fetch error:", e);
+      return [];
     }
   }
 
@@ -205,17 +113,50 @@ class SolanaTracker {
     try {
       const signatures = await this.rpcRequest("getSignaturesForAddress", [
         this.address,
-        { limit: 5 }
+        { limit: 20 }
       ]);
       
       if (!signatures || signatures.length === 0) return [];
       
-      return signatures.map(sig => ({
-        signature: sig.signature.slice(0, 8) + '...',
-        type: sig.err ? 'Failed' : 'Success',
-        timestamp: sig.blockTime ? new Date(sig.blockTime * 1000).toLocaleString() : 'Recent',
-        confirmationStatus: sig.confirmationStatus || 'confirmed'
-      }));
+      const activities = [];
+      for (let i = 0; i < Math.min(signatures.length, 10); i++) {
+        const sig = signatures[i];
+        let activityType = 'other';
+        let detail = 'Transaction';
+        
+        try {
+          const tx = await this.rpcRequest("getTransaction", [
+            sig.signature,
+            { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }
+          ]);
+          
+          if (tx && tx.meta) {
+            const logs = tx.meta.logMessages ? tx.meta.logMessages.join(' ') : '';
+            if (logs.includes('Metaplex') || logs.includes('metadata')) activityType = 'nft';
+            else if (logs.includes('Tokenkeg') || logs.includes('transfer')) activityType = 'transfer';
+            else if (logs.includes('Token') || logs.includes('mint')) activityType = 'token';
+            
+            if (tx.meta.preBalances && tx.meta.postBalances) {
+              const preBal = tx.meta.preBalances[0] / 1e9;
+              const postBal = tx.meta.postBalances[0] / 1e9;
+              const diff = postBal - preBal;
+              if (Math.abs(diff) > 0.0001) {
+                detail = diff > 0 ? `+${diff.toFixed(4)} SOL` : `${diff.toFixed(4)} SOL`;
+              }
+            }
+          }
+        } catch (e) {}
+        
+        activities.push({
+          signature: sig.signature,
+          shortSig: sig.signature.slice(0, 6) + '...' + sig.signature.slice(-4),
+          type: activityType,
+          detail: detail,
+          timestamp: sig.blockTime ? new Date(sig.blockTime * 1000) : null,
+          status: sig.err ? 'Failed' : 'Success'
+        });
+      }
+      return activities;
     } catch (e) {
       console.error("Activity fetch error:", e);
       return [];
@@ -224,101 +165,96 @@ class SolanaTracker {
 
   async loadAllData() {
     try {
-      const [sol, tokens, nfts, activity] = await Promise.all([
+      const [sol, nfts, tokens, activities] = await Promise.all([
         this.getSolBalance(),
-        this.getTokenAccounts(),
         this.getNFTs(),
+        this.getTokenAccounts(),
         this.getRecentActivity()
       ]);
       
       this.renderBalance(sol);
-      this.renderTokens(tokens);
-      this.renderNFTs(nfts);
-      this.renderActivity(activity);
+      this.renderTokenCount(tokens);
+      this.renderNFTMiniRow(nfts);
+      this.renderActivityFeed(activities);
+      this.updateRefreshIndicator();
     } catch (error) {
       console.error("Failed to load wallet data:", error);
     }
   }
 
   renderBalance(solAmount) {
-    const balanceElement = document.getElementById('sol-balance');
-    if (balanceElement) {
-      balanceElement.textContent = solAmount !== null ? solAmount.toFixed(3) : '—.—';
+    const el = document.getElementById('sol-balance');
+    if (el) {
+      el.textContent = solAmount !== null ? solAmount.toFixed(3) : '---';
     }
   }
 
-  renderTokens(tokens) {
-    const container = document.getElementById('token-list');
-    const countElement = document.getElementById('token-count');
+  renderTokenCount(tokens) {
+    const el = document.getElementById('token-pill');
+    if (el) {
+      el.textContent = `${tokens.length} tokens`;
+    }
+  }
+
+  renderNFTMiniRow(nfts) {
+    const container = document.getElementById('nft-mini-row');
+    if (!container) return;
     
-    if (countElement) {
-      countElement.textContent = tokens.length;
+    if (!nfts || nfts.length === 0) {
+      container.innerHTML = '';
+      return;
     }
     
-    if (container) {
-      if (tokens.length === 0) {
-        container.innerHTML = '<div class="tracker-empty">No tokens found</div>';
-        return;
+    let html = '';
+    nfts.slice(0, 8).forEach(nft => {
+      if (nft.image) {
+        html += `<div class="nft-mini-card"><img src="${nft.image}" alt="${nft.name}" onerror="this.parentElement.innerHTML='<div class=\\'nft-mini-placeholder\\'>NFT</div>';"></div>`;
+      } else {
+        html += `<div class="nft-mini-card"><div class="nft-mini-placeholder">NFT</div></div>`;
       }
-      
-      let html = '';
-      tokens.slice(0, 5).forEach(token => {
-        html += `
-          <div class="tracker-token-item">
-            <span class="token-symbol">${token.symbol || '?'}</span>
-            <span class="token-amount">${token.amount.toFixed(2)}</span>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
-    }
+    });
+    container.innerHTML = html;
   }
 
-  renderNFTs(nfts) {
-    const container = document.getElementById('nft-grid');
-    if (container) {
-      if (nfts.length === 0) {
-        container.innerHTML = '<div class="tracker-empty">No NFTs found</div>';
-        return;
-      }
-      
-      let html = '';
-      nfts.slice(0, 8).forEach(nft => {
-        const imgContent = nft.image 
-          ? `<img src="${nft.image}" alt="${nft.name}" onerror="this.style.display='none'">`
-          : '<div class="nft-placeholder">NFT</div>';
-        
-        html += `
-          <div class="tracker-nft-card">
-            <div class="nft-image-container">${imgContent}</div>
-            <div class="nft-name">${nft.name}</div>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
+  renderActivityFeed(activities) {
+    const container = document.getElementById('activity-scroll-feed');
+    if (!container) return;
+    
+    if (!activities || activities.length === 0) {
+      container.innerHTML = '<div class="activity-empty-state">No recent activity</div>';
+      return;
     }
+
+    const badgeClasses = {
+      nft: 'badge-nft',
+      token: 'badge-token',
+      transfer: 'badge-transfer',
+      other: 'badge-other'
+    };
+
+    let html = '';
+    activities.forEach(act => {
+      const badgeClass = badgeClasses[act.type] || 'badge-other';
+      const timeStr = act.timestamp ? act.timestamp.toLocaleString() : 'Recent';
+      
+      html += `
+        <div class="activity-card">
+          <div class="activity-card-header">
+            <span class="activity-type-badge ${badgeClass}">${act.type.toUpperCase()}</span>
+            <span class="activity-time-stamp">${timeStr}</span>
+          </div>
+          <div class="activity-detail">${act.detail}</div>
+          <a href="https://solscan.io/tx/${act.signature}" target="_blank" class="activity-signature-link" title="${act.signature}">${act.shortSig}</a>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
   }
 
-  renderActivity(activities) {
-    const container = document.getElementById('activity-feed');
-    if (container) {
-      if (activities.length === 0) {
-        container.innerHTML = '<div class="tracker-empty">No recent activity</div>';
-        return;
-      }
-      
-      let html = '';
-      activities.forEach(activity => {
-        const statusClass = activity.type === 'Success' ? 'activity-success' : 'activity-failed';
-        html += `
-          <div class="tracker-activity-item">
-            <span class="activity-signature">${activity.signature}</span>
-            <span class="activity-status ${statusClass}">${activity.type}</span>
-            <span class="activity-time">${activity.timestamp}</span>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
+  updateRefreshIndicator() {
+    const el = document.getElementById('refresh-indicator');
+    if (el) {
+      el.textContent = `updated ${new Date().toLocaleTimeString()} • auto-refresh 30s`;
     }
   }
 }
