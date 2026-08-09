@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- ─── FIX: Allow connections to Gooten API ─── -->
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: https://api.print.io https://*.print.io https://mainnet.helius-rpc.com https://token.jup.ag;">
+    <!-- Allow connections to Gooten API, Helius RPC, IPFS -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob: https://api.print.io https://*.print.io https://mainnet.helius-rpc.com https://token.jup.ag https://ipfs.io https://*.ipfs.io;">
 
     <title>Spice Rack Store</title>
     <link rel="icon" href="e45a18e9-f45b-4f07-bfa3-47c5842bc957.png" type="image/x-icon" />
@@ -28,7 +28,6 @@
             background-image: repeating-linear-gradient(45deg, transparent 0px, transparent 30px, #ff4d9e 30px, #ff4d9e 31px);
             background-size: 60px 60px;
         }
-
         .btn-pattern-pepper {
             background-image: repeating-linear-gradient(45deg, #ff4d9e 0px, #ff4d9e 30px, #ffb7c5 30px, #ffb7c5 60px);
             background-size: 60px 60px;
@@ -39,7 +38,6 @@
             display: flex; align-items: center; justify-content: center;
             pointer-events: none;
         }
-
         .btn-pattern-grin {
             background-image: repeating-linear-gradient(45deg, #ff9eb5 0px, #ff9eb5 30px, #ff4d9e 30px, #ff4d9e 60px);
             background-size: 60px 60px;
@@ -51,7 +49,7 @@
             pointer-events: none;
         }
 
-        /* Ensure the button container is relative so the absolute emoji overlays correctly */
+        /* Button container */
         .buttons-container .cta-button {
             position: relative;
             overflow: hidden;
@@ -83,20 +81,14 @@
         .crt-effect::before {
             content: "";
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px);
             pointer-events: none;
             z-index: 10;
         }
         .scanlines {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0) 100%);
             background-size: 100% 4px;
             pointer-events: none;
@@ -137,8 +129,7 @@
             background: #000000;
             color: #ffffff;
             border-radius: 50%;
-            width: 20px;
-            height: 20px;
+            width: 20px; height: 20px;
             font-size: 0.5rem;
             display: flex;
             align-items: center;
@@ -155,9 +146,7 @@
         .api-drawer {
             position: fixed;
             top: -80vh;
-            left: 0;
-            width: 100%;
-            height: 70vh;
+            left: 0; width: 100%; height: 70vh;
             z-index: 150;
             background: rgba(10, 10, 18, 0.96);
             border-bottom: 4px solid #ff4d9e;
@@ -271,7 +260,6 @@
             margin: 4px 0;
         }
 
-        /* ─── PATTERNED BUTTONS FOR PRODUCT ACTIONS ─── */
         .product-actions {
             display: flex;
             gap: 6px;
@@ -291,19 +279,12 @@
             background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 4px, rgba(255,77,158,0.1) 4px, rgba(255,77,158,0.1) 8px);
             background-size: 11px 11px;
         }
-        .btn-quickview {
-            background-color: #a0337a;
-        }
+        .btn-quickview { background-color: #a0337a; }
         .btn-quickview:hover { background-color: #ffd1dc; color: #000; background-image: none; }
-        .btn-addcart {
-            background-color: #ff4d9e;
-        }
+        .btn-addcart { background-color: #ff4d9e; }
         .btn-addcart:hover { background-color: #ffffff; color: #000; box-shadow: 0 0 12px #ffffff; background-image: none; }
-        .btn-instabuy {
-            background-color: #ff007f;
-        }
+        .btn-instabuy { background-color: #ff007f; }
         .btn-instabuy:hover { background-color: #ffb7c5; color: #000; background-image: none; }
-        
         .product-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .product-card .loading-placeholder {
@@ -411,8 +392,7 @@
             background: none;
             border: 1px solid #ff4d9e;
             color: #ff4d9e;
-            width: 18px;
-            height: 18px;
+            width: 18px; height: 18px;
             cursor: pointer;
             font-size: 0.6rem;
             border-radius: 3px;
@@ -528,8 +508,7 @@
             display: none;
             position: fixed;
             bottom: -10px;
-            left: 0;
-            width: 100%;
+            left: 0; width: 100%;
             z-index: 150;
             justify-content: center;
             padding: 5px 0;
@@ -629,13 +608,6 @@
             background: transparent;
         }
 
-        @media (max-width: 768px) {
-            .side-drawer { width: 100%; max-width: 100%; padding: 15px; }
-            .side-drawer .widget-container iframe { min-height: 300px; }
-            .side-drawer-trigger { padding: 8px 6px; font-size: 0.5rem; }
-            .side-drawer-trigger i { font-size: 1rem; }
-        }
-
         /* ── Original site styles ── */
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 5; }
         .pixel-border {
@@ -649,8 +621,7 @@
         .pixel-border::before, .pixel-border::after {
             content: "";
             position: absolute;
-            width: 10px;
-            height: 10px;
+            width: 10px; height: 10px;
             background: #ff4d9e;
         }
         .pixel-border::before { top: -4px; left: -4px; }
@@ -674,10 +645,8 @@
         .glitch::before, .glitch::after {
             content: attr(data-text);
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
         }
         .glitch::before { left: 2px; text-shadow: -2px 0 #00ffff; clip: rect(44px, 450px, 56px, 0); animation: glitch-anim 5s infinite linear alternate-reverse; }
         .glitch::after { left: -2px; text-shadow: -2px 0 #ff007f; clip: rect(44px, 450px, 56px, 0); animation: glitch-anim2 5s infinite linear alternate-reverse; }
@@ -723,10 +692,8 @@
         /* ─── Floating X and Linktree ─── */
         .x-float {
             position: fixed;
-            bottom: 25px;
-            right: 25px;
-            width: 65px;
-            height: 65px;
+            bottom: 25px; right: 25px;
+            width: 65px; height: 65px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -738,12 +705,10 @@
             transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
             z-index: 999;
             text-decoration: none;
-            -webkit-tap-highlight-color: transparent;
         }
         .x-float img {
             display: block;
-            width: 28px;
-            height: 28px;
+            width: 28px; height: 28px;
             object-fit: contain;
             filter: none;
             transition: filter 0.18s ease, transform 0.18s ease;
@@ -757,55 +722,49 @@
             outline: none;
         }
         .x-float:hover img,
-        .x-float:focus img {
-            filter: invert(1) brightness(1.1);
-        }
+        .x-float:focus img { filter: invert(1) brightness(1.1); }
         @media (max-width: 420px) {
             .x-float { width: 54px; height: 54px; bottom: 18px; right: 18px; }
             .x-float img { width: 22px; height: 22px; }
         }
         .linktree-float {
             position: fixed; bottom: 25px; left: 25px; width: 65px; height: 65px;
-            background: #39e09e; 
+            background: #39e09e;
             border: 3px solid #ff4d9e;
             border-radius: 50%; display: flex; justify-content: center;
             align-items: center; color: white; font-size: 2rem; text-decoration: none;
             box-shadow: 0 0 25px rgba(255, 77, 158, 0.8);
             transition: 0.3s ease; z-index: 999;
         }
-        .linktree-float:hover { 
-            transform: scale(1.15); 
+        .linktree-float:hover {
+            transform: scale(1.15);
             box-shadow: 0 0 35px #ff4d9e, 0 0 60px #ffb7c5;
         }
         .linktree-float i { font-size: 2rem; }
 
         /* ─── FALLING BACKGROUND ELEMENTS ─── */
-        .sakura-container { 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%; 
-            pointer-events: none; 
-            z-index: 1; 
+        .sakura-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
         }
         .sakura {
-            position: absolute; 
-            top: -50px; 
+            position: absolute;
+            top: -50px;
             animation: fall linear infinite;
             filter: drop-shadow(0 0 10px #ff4d9e) drop-shadow(0 0 2px #ffffff);
         }
         @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* ─── SOLANA ACTIVITY TRACKER STYLES ─── */
+        /* ─── SOLANA ACTIVITY TRACKER STYLES (inside right drawer) ─── */
         .activity-feed-container {
             display: flex;
             flex-direction: column;
             height: 100%;
             overflow: hidden;
         }
-
         .activity-balance-row {
             display: flex;
             justify-content: space-between;
@@ -817,13 +776,11 @@
             margin-bottom: 12px;
             flex-shrink: 0;
         }
-
         .sol-balance-display {
             font-family: 'Press Start 2P', cursive;
             font-size: 0.65rem;
             color: #ffffff;
         }
-
         .sol-amount-highlight {
             background: linear-gradient(135deg, #9945FF, #14F195);
             -webkit-background-clip: text;
@@ -831,7 +788,6 @@
             background-clip: text;
             font-size: 0.9rem;
         }
-
         .token-pill {
             background: rgba(153, 69, 255, 0.2);
             border: 1px solid rgba(153, 69, 255, 0.3);
@@ -841,7 +797,6 @@
             font-size: 0.7rem;
             color: #14F195;
         }
-
         .activity-scroll-feed {
             flex: 1;
             overflow-y: auto;
@@ -850,18 +805,9 @@
             gap: 8px;
             padding-right: 4px;
         }
-
-        .activity-scroll-feed::-webkit-scrollbar {
-            width: 3px;
-        }
-        .activity-scroll-feed::-webkit-scrollbar-track {
-            background: rgba(255, 77, 158, 0.1);
-            border-radius: 10px;
-        }
-        .activity-scroll-feed::-webkit-scrollbar-thumb {
-            background: #9945FF;
-            border-radius: 10px;
-        }
+        .activity-scroll-feed::-webkit-scrollbar { width: 3px; }
+        .activity-scroll-feed::-webkit-scrollbar-track { background: rgba(255, 77, 158, 0.1); border-radius: 10px; }
+        .activity-scroll-feed::-webkit-scrollbar-thumb { background: #9945FF; border-radius: 10px; }
 
         .activity-card {
             background: rgba(255, 255, 255, 0.03);
@@ -873,17 +819,13 @@
             gap: 6px;
             transition: border-color 0.2s;
         }
-
-        .activity-card:hover {
-            border-color: rgba(153, 69, 255, 0.4);
-        }
+        .activity-card:hover { border-color: rgba(153, 69, 255, 0.4); }
 
         .activity-card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-
         .activity-type-badge {
             font-family: 'Press Start 2P', cursive;
             font-size: 0.45rem;
@@ -891,40 +833,22 @@
             border-radius: 12px;
             text-transform: uppercase;
         }
-
-        .badge-nft {
-            background: rgba(153, 69, 255, 0.2);
-            color: #9945FF;
-        }
-
-        .badge-token {
-            background: rgba(20, 241, 149, 0.2);
-            color: #14F195;
-        }
-
-        .badge-transfer {
-            background: rgba(255, 183, 197, 0.2);
-            color: #ffb7c5;
-        }
-
-        .badge-other {
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-        }
+        .badge-nft { background: rgba(153, 69, 255, 0.2); color: #9945FF; }
+        .badge-token { background: rgba(20, 241, 149, 0.2); color: #14F195; }
+        .badge-transfer { background: rgba(255, 183, 197, 0.2); color: #ffb7c5; }
+        .badge-other { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
 
         .activity-time-stamp {
             font-family: 'DotGothic16', sans-serif;
             font-size: 0.55rem;
             color: rgba(255, 255, 255, 0.4);
         }
-
         .activity-detail {
             font-family: 'DotGothic16', sans-serif;
             font-size: 0.6rem;
             color: #ffd1dc;
             line-height: 1.4;
         }
-
         .activity-signature-link {
             font-family: monospace;
             font-size: 0.5rem;
@@ -935,26 +859,18 @@
             white-space: nowrap;
             display: block;
         }
-
-        .activity-signature-link:hover {
-            color: #9945FF;
-        }
+        .activity-signature-link:hover { color: #9945FF; }
 
         .nft-mini-row {
             display: flex;
             gap: 6px;
             overflow-x: auto;
             padding-bottom: 4px;
-            margin-top: 4px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
         }
-
-        .nft-mini-row::-webkit-scrollbar {
-            height: 2px;
-        }
-        .nft-mini-row::-webkit-scrollbar-thumb {
-            background: #9945FF;
-            border-radius: 4px;
-        }
+        .nft-mini-row::-webkit-scrollbar { height: 2px; }
+        .nft-mini-row::-webkit-scrollbar-thumb { background: #9945FF; border-radius: 4px; }
 
         .nft-mini-card {
             min-width: 48px;
@@ -966,13 +882,11 @@
             border: 1px solid rgba(153, 69, 255, 0.2);
             flex-shrink: 0;
         }
-
         .nft-mini-card img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
-
         .nft-mini-placeholder {
             width: 100%;
             height: 100%;
@@ -982,7 +896,6 @@
             font-size: 0.7rem;
             color: rgba(255, 255, 255, 0.3);
         }
-
         .activity-empty-state {
             text-align: center;
             padding: 30px 10px;
@@ -990,7 +903,6 @@
             font-family: 'DotGothic16', sans-serif;
             font-size: 0.7rem;
         }
-
         .activity-refresh-indicator {
             text-align: center;
             font-family: 'DotGothic16', sans-serif;
@@ -998,6 +910,14 @@
             color: rgba(255, 255, 255, 0.2);
             padding: 8px;
             flex-shrink: 0;
+        }
+
+        /* Responsive for side drawers */
+        @media (max-width: 768px) {
+            .side-drawer { width: 100%; max-width: 100%; padding: 15px; }
+            .side-drawer .widget-container iframe { min-height: 300px; }
+            .side-drawer-trigger { padding: 8px 6px; font-size: 0.5rem; }
+            .side-drawer-trigger i { font-size: 1rem; }
         }
     </style>
 </head>
@@ -1158,11 +1078,14 @@
         </div>
     </div>
 
-    <!-- REVERTED: Standard X and Linktree Icons -->
+    <!-- Floating X and Linktree -->
     <a href="https://x.com/MiladySpice" class="x-float" target="_blank" aria-label="X (MiladySpice)">
         <img src="x-logo.png" alt="X" />
     </a>
     <a href="https://linktr.ee/miladyspice" class="linktree-float" target="_blank"><i class="fa-solid fa-tree"></i></a>
+
+    <!-- Solana Tracker (external) -->
+    <script src="solana-tracker.js"></script>
 
     <script>
         // ─── FALLING BACKGROUND ELEMENTS ───
@@ -1649,277 +1572,6 @@
         renderCart();
         updateBadge();
         console.log('🛒 Storefront ready! Click "Store" to open.');
-
-        // Solana Wallet & NFT Activity Tracker for spice-rack-store
-// Matches the activity drawer HTML structure
-
-const SOLANA_ADDRESS = "9dKTnUGx1Nx4kxjN461QYJUVTWiiogNsW9oLg8jjGim2";
-const HELIUS_API_KEY = "3fad9298-c848-42b8-8c32-a4af401e4d67";
-const RPC_URL = `https://mainnet.helius-rpc.com/?api-key=${HELIUS_API_KEY}`;
-
-class SolanaTracker {
-  constructor() {
-    this.address = SOLANA_ADDRESS;
-    this.init();
-  }
-
-  async init() {
-    await this.loadAllData();
-    this.setupAutoRefresh();
-  }
-
-  setupAutoRefresh() {
-    setInterval(() => this.loadAllData(), 30000);
-  }
-
-  async rpcRequest(method, params) {
-    try {
-      const response = await fetch(RPC_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method,
-          params
-        })
-      });
-      
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      const json = await response.json();
-      if (json.error) {
-        console.warn("RPC error:", json.error);
-        return null;
-      }
-      return json.result;
-    } catch (err) {
-      console.error("RPC fetch failed:", err);
-      return null;
-    }
-  }
-
-  async getSolBalance() {
-    const balance = await this.rpcRequest("getBalance", [this.address]);
-    if (balance && balance.value !== undefined) {
-      return balance.value / 1e9;
-    }
-    return null;
-  }
-
-  async getTokenAccounts() {
-    const result = await this.rpcRequest("getTokenAccountsByOwner", [
-      this.address,
-      { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
-      { encoding: "jsonParsed" }
-    ]);
-    
-    if (!result || !result.value) return [];
-    
-    const tokenData = [];
-    for (let acc of result.value) {
-      try {
-        const info = acc.account.data.parsed.info;
-        if (info.tokenAmount.uiAmount > 0 && info.tokenAmount.decimals > 0) {
-          tokenData.push({ mint: info.mint, amount: info.tokenAmount.uiAmount });
-        }
-      } catch (e) {}
-    }
-    return tokenData;
-  }
-
-  async getNFTs() {
-    try {
-      const response = await fetch(`https://mainnet.helius-rpc.com/?api-key=${HELIUS_API_KEY}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: "nft-fetch",
-          method: "getAssetsByOwner",
-          params: {
-            ownerAddress: this.address,
-            page: 1,
-            limit: 12
-          }
-        })
-      });
-      
-      if (!response.ok) throw new Error('Failed to fetch NFTs');
-      const data = await response.json();
-      
-      if (data.result && data.result.items) {
-        return data.result.items.map(item => ({
-          mint: item.id,
-          name: item.content?.metadata?.name || 'Unnamed NFT',
-          image: item.content?.files?.[0]?.uri || item.content?.links?.image || null
-        }));
-      }
-      return [];
-    } catch (e) {
-      console.warn("NFT fetch error:", e);
-      return [];
-    }
-  }
-
-  async getRecentActivity() {
-    try {
-      const signatures = await this.rpcRequest("getSignaturesForAddress", [
-        this.address,
-        { limit: 20 }
-      ]);
-      
-      if (!signatures || signatures.length === 0) return [];
-      
-      const activities = [];
-      for (let i = 0; i < Math.min(signatures.length, 10); i++) {
-        const sig = signatures[i];
-        let activityType = 'other';
-        let detail = 'Transaction';
-        
-        try {
-          const tx = await this.rpcRequest("getTransaction", [
-            sig.signature,
-            { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }
-          ]);
-          
-          if (tx && tx.meta) {
-            const logs = tx.meta.logMessages ? tx.meta.logMessages.join(' ') : '';
-            if (logs.includes('Metaplex') || logs.includes('metadata')) activityType = 'nft';
-            else if (logs.includes('Tokenkeg') || logs.includes('transfer')) activityType = 'transfer';
-            else if (logs.includes('Token') || logs.includes('mint')) activityType = 'token';
-            
-            if (tx.meta.preBalances && tx.meta.postBalances) {
-              const preBal = tx.meta.preBalances[0] / 1e9;
-              const postBal = tx.meta.postBalances[0] / 1e9;
-              const diff = postBal - preBal;
-              if (Math.abs(diff) > 0.0001) {
-                detail = diff > 0 ? `+${diff.toFixed(4)} SOL` : `${diff.toFixed(4)} SOL`;
-              }
-            }
-          }
-        } catch (e) {}
-        
-        activities.push({
-          signature: sig.signature,
-          shortSig: sig.signature.slice(0, 6) + '...' + sig.signature.slice(-4),
-          type: activityType,
-          detail: detail,
-          timestamp: sig.blockTime ? new Date(sig.blockTime * 1000) : null,
-          status: sig.err ? 'Failed' : 'Success'
-        });
-      }
-      return activities;
-    } catch (e) {
-      console.error("Activity fetch error:", e);
-      return [];
-    }
-  }
-
-  async loadAllData() {
-    try {
-      const [sol, nfts, tokens, activities] = await Promise.all([
-        this.getSolBalance(),
-        this.getNFTs(),
-        this.getTokenAccounts(),
-        this.getRecentActivity()
-      ]);
-      
-      this.renderBalance(sol);
-      this.renderTokenCount(tokens);
-      this.renderNFTMiniRow(nfts);
-      this.renderActivityFeed(activities);
-      this.updateRefreshIndicator();
-    } catch (error) {
-      console.error("Failed to load wallet data:", error);
-    }
-  }
-
-  renderBalance(solAmount) {
-    const el = document.getElementById('sol-balance');
-    if (el) {
-      el.textContent = solAmount !== null ? solAmount.toFixed(3) : '---';
-    }
-  }
-
-  renderTokenCount(tokens) {
-    const el = document.getElementById('token-pill');
-    if (el) {
-      el.textContent = `${tokens.length} tokens`;
-    }
-  }
-
-  renderNFTMiniRow(nfts) {
-    const container = document.getElementById('nft-mini-row');
-    if (!container) return;
-    
-    if (!nfts || nfts.length === 0) {
-      container.innerHTML = '';
-      return;
-    }
-    
-    let html = '';
-    nfts.slice(0, 8).forEach(nft => {
-      if (nft.image) {
-        html += `<div class="nft-mini-card"><img src="${nft.image}" alt="${nft.name}" onerror="this.parentElement.innerHTML='<div class=\\'nft-mini-placeholder\\'>NFT</div>';"></div>`;
-      } else {
-        html += `<div class="nft-mini-card"><div class="nft-mini-placeholder">NFT</div></div>`;
-      }
-    });
-    container.innerHTML = html;
-  }
-
-  renderActivityFeed(activities) {
-    const container = document.getElementById('activity-scroll-feed');
-    if (!container) return;
-    
-    if (!activities || activities.length === 0) {
-      container.innerHTML = '<div class="activity-empty-state">No recent activity</div>';
-      return;
-    }
-
-    const badgeClasses = {
-      nft: 'badge-nft',
-      token: 'badge-token',
-      transfer: 'badge-transfer',
-      other: 'badge-other'
-    };
-
-    let html = '';
-    activities.forEach(act => {
-      const badgeClass = badgeClasses[act.type] || 'badge-other';
-      const timeStr = act.timestamp ? act.timestamp.toLocaleString() : 'Recent';
-      
-      html += `
-        <div class="activity-card">
-          <div class="activity-card-header">
-            <span class="activity-type-badge ${badgeClass}">${act.type.toUpperCase()}</span>
-            <span class="activity-time-stamp">${timeStr}</span>
-          </div>
-          <div class="activity-detail">${act.detail}</div>
-          <a href="https://solscan.io/tx/${act.signature}" target="_blank" class="activity-signature-link" title="${act.signature}">${act.shortSig}</a>
-        </div>
-      `;
-    });
-    container.innerHTML = html;
-  }
-
-  updateRefreshIndicator() {
-    const el = document.getElementById('refresh-indicator');
-    if (el) {
-      el.textContent = `updated ${new Date().toLocaleTimeString()} • auto-refresh 30s`;
-    }
-  }
-}
-
-// Initialize tracker when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
-  new SolanaTracker();
-});
-
-// Export for module usage if needed
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = SolanaTracker;
-}
-     <script src="solana-tracker.js"></script>
+    </script>
 </body>
 </html>
